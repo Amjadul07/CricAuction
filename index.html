@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amala Premier League Auction</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-ball">🏏</div>
+      <div>
+        <h1>Amala Premier League Auction</h1>
+        <small>249 Players • 15 Teams</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost" onclick="openAddPlayer()">＋ Add Player</button>
+      <button class="btn ghost" onclick="openAddTeam()">＋ Add Team</button>
+      <button class="btn danger" onclick="resetAuction()">Reset Auction</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <button class="nav active" data-page="dashboard" onclick="showPage('dashboard')">⌂ <span>Dashboard</span></button>
+      <button class="nav" data-page="auction" onclick="showPage('auction')">🔨 <span>Live Auction</span></button>
+      <button class="nav" data-page="players" onclick="showPage('players')">👤 <span>Players</span></button>
+      <button class="nav" data-page="teams" onclick="showPage('teams')">👥 <span>Teams</span></button>
+      <button class="nav" data-page="results" onclick="showPage('results')">🏆 <span>Results</span></button>
+    </aside>
+
+    <main class="content">
+      <section id="page-dashboard" class="page active">
+        <div class="page-head">
+          <div><h2>Dashboard</h2><p>Auction overview</p></div>
+          <button class="btn primary" onclick="showPage('auction')">Start Live Auction</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat"><span>Total Players</span><strong id="statPlayers">249</strong></div>
+          <div class="stat"><span>Sold</span><strong id="statSold">0</strong></div>
+          <div class="stat"><span>Available</span><strong id="statAvailable">249</strong></div>
+          <div class="stat"><span>Teams</span><strong id="statTeams">15</strong></div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-head"><h3>Team Purse</h3></div>
+            <div id="dashboardTeams" class="team-mini-grid"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Quick Actions</h3></div>
+            <div class="quick-grid">
+              <button class="quick" onclick="showPage('players')">👤 Manage Players</button>
+              <button class="quick" onclick="showPage('teams')">👥 Manage Teams</button>
+              <button class="quick" onclick="showPage('results')">📄 View Results</button>
+              <button class="quick" onclick="downloadResultsPDF()">🖨️ Results PDF</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-auction" class="page">
+        <div class="page-head">
+          <div><h2>Live Auction</h2><p>Base ₹100 • Increment ₹100 • Purse ₹25,000</p></div>
+          <div class="timer" id="timer">00:30</div>
+        </div>
+        <div class="auction-layout">
+          <div class="card player-stage">
+            <div class="auction-top">
+              <select id="auctionPlayerSelect" onchange="selectAuctionPlayer(this.value)"></select>
+              <span id="auctionIndex">1 / 249</span>
+            </div>
+            <div class="big-player">
+              <img id="auctionPhoto" src="" alt="Player photo">
+              <div class="player-info">
+                <div class="pill" id="auctionRole">Batsman</div>
+                <h1 id="auctionName">Player</h1>
+                <p id="auctionId">P001</p>
+                <div class="bid-box">
+                  <div><small>Base Price</small><strong id="auctionBase">₹100</strong></div>
+                  <div class="current-bid-card">
+                    <small>Current Bid</small>
+                    <strong id="auctionBid">₹100</strong>
+                    <button class="btn bid-edit-btn" onclick="editCurrentBid()">✏️ Edit Bid</button>
+                  </div>
+                  <div><small>Highest Bidder</small><strong id="auctionBidder">—</strong></div>
+                </div>
+              </div>
+            </div>
+            <div class="auction-controls">
+              <button class="btn primary" onclick="startTimer()">▶ Start Timer</button>
+              <button class="btn" onclick="restartTimer()">↻ Restart</button>
+              <button class="btn success" onclick="sellPlayer()">✓ Sell Player</button>
+              <button class="btn danger" onclick="markUnsold()">✕ Unsold</button>
+              <button class="btn primary" onclick="reAuctionPlayer()">↻ Re-Auction</button>
+              <button class="btn" onclick="previousPlayer()">← Previous Player</button>
+              <button class="btn" onclick="nextPlayer()">Next Player →</button>
+            </div>
+          </div>
+          <div class="card bids-card">
+            <div class="card-head"><h3>Team Bids</h3><span>Choose a team</span></div>
+            <div id="teamBidGrid" class="team-bid-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-players" class="page">
+        <div class="page-head">
+          <div><h2>Players</h2><p id="playerCountText">249 registered players</p></div>
+          <button class="btn primary" onclick="openAddPlayer()">＋ Add Player</button>
+        </div>
+        <div class="filters card">
+          <input id="playerSearch" placeholder="🔎 Search player name..." oninput="renderPlayers()">
+          <select id="roleFilter" onchange="renderPlayers()">
+            <option value="">All Roles</option>
+            <option>Batsman</option>
+            <option>Wicketkeeper</option>
+            <option>All-rounder</option>
+            <option>Bowler</option>
+            <option>Unspecified</option>
+          </select>
+          <select id="statusFilter" onchange="renderPlayers()">
+            <option value="">All Status</option>
+            <option value="AVAILABLE">AVAILABLE</option>
+            <option value="SOLD">SOLD</option>
+            <option value="UNSOLD">UNSOLD</option>
+          </select>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Player</th><th>Role</th><th>Base Price</th><th>Status</th><th>Team</th><th>Upload Photo</th></tr></thead>
+            <tbody id="playersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="page-teams" class="page">
+        <div class="page-head">
+          <div><h2>Teams</h2><p>15 Teams • ₹25,000 starting purse</p></div>
+          <button class="btn primary" onclick="openAddTeam()">＋ Add Team</button>
+        </div>
+        <div id="teamsGrid" class="teams-grid"></div>
+      </section>
+
+      <section id="page-results" class="page">
+        <div class="page-head">
+          <div><h2>Auction Results</h2><p id="resultsSummary">Sold players</p></div>
+          <div>
+            <button class="btn primary" onclick="downloadResultsPDF()">📄 Download / Save PDF</button>
+            <button class="btn" onclick="window.print()">🖨️ Print</button>
+          </div>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Photo</th><th>Player</th><th>Role</th><th>Team</th><th>Sold Price</th></tr></thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">Add Player</h3>
+      <button onclick="closeModal()">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="players.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
